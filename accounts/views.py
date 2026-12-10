@@ -8,6 +8,8 @@ from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
 from django.utils.html import strip_tags
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.cache import never_cache
 
 from .forms import VoterRegistrationForm, VoterLoginForm, ProfileUpdateForm
 from .models import VoterProfile, EmailVerificationToken
@@ -124,6 +126,8 @@ def verify_email_view(request, token):
     return redirect('login')
 
 
+@never_cache
+@ensure_csrf_cookie
 def login_view(request):
     """
     Handle voter login with styled form.
