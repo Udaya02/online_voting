@@ -82,12 +82,18 @@ python manage.py runserver 8080
 
 Visit: **http://localhost:8080**
 
-## Default Admin Credentials
+## Hosted Demo Accounts
 
-| Field | Value |
-|-------|-------|
-| Username | `admin` |
-| Password | `admin123` |
+The hosted login page displays these shared demo credentials:
+
+| Account | Username | Password |
+|---------|----------|----------|
+| Admin dashboard | `admin1` | `Admin@123` |
+| Voter | `voter1` | `Voter@123` |
+
+These are public demo accounts, not private accounts. Anyone can use the admin account to modify demo elections. All visitors share the same voter account, so it can cast only one vote per election. Do not enter real personal data or use these accounts for real elections.
+
+For a local installation, create your own administrator with `python manage.py createsuperuser`.
 
 ## Project Structure
 
