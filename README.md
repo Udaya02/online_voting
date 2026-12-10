@@ -1,10 +1,10 @@
 # VoteSecure — Online Voting Platform
 
-A full-stack online voting web application built with **Django 5.x**, **MySQL 8.4**, and **vanilla HTML/CSS/JavaScript**.
+A full-stack online voting web application built with **Django 5.2**, **Python**, **PostgreSQL on Render**, and **vanilla HTML/CSS/JavaScript**.
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Django](https://img.shields.io/badge/Django-5.2-green)
-![MySQL](https://img.shields.io/badge/MySQL-8.4-orange)
+![Database](https://img.shields.io/badge/Database-PostgreSQL-blue)
 
 ## Features
 
@@ -22,105 +22,96 @@ A full-stack online voting web application built with **Django 5.x**, **MySQL 8.
 | Layer | Technology |
 |-------|-----------|
 | Backend | Python 3.12 + Django 5.2 |
-| Database | MySQL 8.4 |
+| Hosted database | Render PostgreSQL |
+| Local default database | SQLite (unless `DATABASE_URL` is configured) |
 | Frontend | HTML5, CSS3, Vanilla JavaScript |
 | Charts | Chart.js 4 |
 | Auth | Django built-in + email verification |
+| Static files | WhiteNoise |
 
-## Prerequisites
+## Local Setup
 
-- Python 3.10+
-- MySQL 8.0+
-- Conda (or pip virtual environment)
-
-## Setup & Installation
-
-### 1. Clone & Activate Environment
+### 1. Clone & activate an environment
 
 ```bash
+git clone https://github.com/Udaya02/online_voting.git
 cd online_voting
-conda activate practice    # or your virtual environment
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment
+### 2. Configure environment
 
-Edit the `.env` file with your MySQL credentials:
+Create a `.env` file with a local secret key:
 
 ```env
-DB_NAME=online_voting_db
-DB_USER=root
-DB_PASSWORD=your_password
-DB_HOST=localhost
-DB_PORT=3306
+SECRET_KEY=replace-with-a-long-random-secret
+DEBUG=True
 ```
 
-### 3. Create Database
+The project uses SQLite by default for local development. To use PostgreSQL instead, set `DATABASE_URL` to your PostgreSQL connection string.
 
-```sql
-CREATE DATABASE online_voting_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-### 4. Run Migrations
+### 3. Apply migrations and run
 
 ```bash
-python manage.py makemigrations
 python manage.py migrate
-```
-
-### 5. Create Admin User
-
-```bash
-python manage.py createsuperuser
-```
-
-### 6. Run Development Server
-
-```bash
 python manage.py runserver 8080
 ```
 
 Visit: **http://localhost:8080**
 
-## Hosted Demo Accounts
+### 4. Create a local administrator
+
+```bash
+python manage.py createsuperuser
+```
+
+## Hosted Demo
+
+**Live website:** https://votesecure-iajx.onrender.com
 
 The hosted login page displays these shared demo credentials:
 
 | Account | Username | Password |
 |---------|----------|----------|
 | Admin dashboard | `admin1` | `Admin@123` |
-| Voter | `voter1` | `Voter@123` |
+| Voter 1 | `voter1` | `Voter@123` |
+| Voter 2 | `voter2` | `Voter2@123` |
+| Voter 3 | `voter3` | `Voter3@123` |
 
-These are public demo accounts, not private accounts. Anyone can use the admin account to modify demo elections. All visitors share the same voter account, so it can cast only one vote per election. Do not enter real personal data or use these accounts for real elections.
+These are public demo accounts, not private accounts. Anyone can use the admin account to modify demo elections. All visitors share the same three voter accounts, and each account can cast only one vote per election. Do not enter real personal data or use this application for a real election.
 
-For a local installation, create your own administrator with `python manage.py createsuperuser`.
+The hosted demo account creation command is `python manage.py create_demo_users`. It reads its usernames and passwords from Render environment variables. The command is not part of the normal web-service startup.
 
 ## Project Structure
 
 ```
 online_voting/
 ├── accounts/          # User auth app (registration, login, profiles)
-├── elections/          # Core app (elections, candidates, voting, results)
-├── templates/          # HTML templates
-│   ├── accounts/       # Auth pages
-│   ├── elections/      # Voter pages
-│   └── admin_panel/    # Admin pages
+├── elections/         # Core app (elections, candidates, voting, results)
+├── templates/         # HTML templates
+│   ├── accounts/      # Auth pages
+│   ├── elections/     # Voter pages
+│   └── admin_panel/   # Admin pages
 ├── static/            # CSS, JS, images
-│   ├── css/style.css   # Design system
-│   └── js/             # Frontend logic
 ├── online_voting/     # Django project settings
 ├── manage.py
 ├── requirements.txt
-└── .env               # Environment config (gitignored)
+└── .env               # Local environment config (gitignored)
 ```
 
-## Deployment
+## Render Deployment
 
-For production deployment:
+The repository includes `render.yaml` for the Render Blueprint configuration. The hosted service:
 
-1. Set `DEBUG=False` in `.env`
-2. Set a strong `SECRET_KEY`
-3. Configure SMTP email settings in `.env`
-4. Run `python manage.py collectstatic`
-5. Use Gunicorn: `gunicorn online_voting.wsgi:application --bind 0.0.0.0:8000`
-6. Set up Nginx as reverse proxy
+1. Installs dependencies from `requirements.txt`.
+2. Collects static files.
+3. Applies database migrations on startup.
+4. Runs Django through Gunicorn.
+5. Uses Render PostgreSQL through `DATABASE_URL`.
+
+Production must use `DEBUG=False` and a generated `SECRET_KEY`. Configure SMTP environment variables in Render to send real verification emails; the hosted demo currently uses Django's console email backend.
