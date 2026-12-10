@@ -21,6 +21,29 @@ def get_demo_user(username, legacy_username, email):
     return user
 
 
+def save_demo_voter(username, email, password, full_name):
+    """Create or refresh one verified, non-staff demo voter."""
+    if not username or not email or not password:
+        raise RuntimeError(
+            "Demo voter username, email, and password must all be configured"
+        )
+
+    voter = get_demo_user(username, "", email)
+    voter.is_active = True
+    voter.is_staff = False
+    voter.is_superuser = False
+    voter.set_password(password)
+    voter.save()
+
+    VoterProfile.objects.update_or_create(
+        user=voter,
+        defaults={
+            "full_name": full_name,
+            "is_verified": True,
+        },
+    )
+
+
 class Command(BaseCommand):
     help = "Create or update the public VoteSecure demo accounts."
 
@@ -44,21 +67,8 @@ class Command(BaseCommand):
                 "DEMO_VOTER_PASSWORD and DEMO_ADMIN_PASSWORD must be configured"
             )
 
-        voter = get_demo_user(
-            voter_username, voter_legacy_username, voter_email
-        )
-        voter.is_active = True
-        voter.is_staff = False
-        voter.is_superuser = False
-        voter.set_password(voter_password)
-        voter.save()
-
-        VoterProfile.objects.update_or_create(
-            user=voter,
-            defaults={
-                "full_name": "Demo Voter",
-                "is_verified": True,
-            },
+        save_demo_voter(
+            voter_username, voter_email, voter_password, "Demo Voter 1"
         )
 
         admin = get_demo_user(
@@ -66,12 +76,23 @@ class Command(BaseCommand):
         )
         admin.is_active = True
         admin.is_staff = True
-        # This shared public demo account can manage elections in VoteSecure,
-        # but it is deliberately not a Django superuser.
+        # Shared demo admin can manage VoteSecure elections, not Django itself.
         admin.is_superuser = False
         admin.set_password(admin_password)
         admin.save()
 
+        for number in (2, 3):
+            username = os.getenv(f"DEMO_VOTER{number}_USERNAME")
+            email = os.getenv(f"DEMO_VOTER{number}_EMAIL")
+            password = os.getenv(f"DEMO_VOTER{number}_PASSWORD")
+            if username or email or password:
+                save_demo_voter(
+                    username,
+                    email,
+                    password,
+                    f"Demo Voter {number}",
+                )
+
         self.stdout.write(
-            self.style.SUCCESS("Demo voter and admin accounts are ready.")
+            self.style.SUCCESS("Demo admin and voter accounts are ready.")
         )
