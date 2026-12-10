@@ -6,6 +6,60 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — VoteSecure</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .demo-credentials {
+            margin-top: 22px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-body);
+        }
+        .demo-credentials h2 {
+            margin: 0 0 4px;
+            text-align: center;
+            font-size: 1rem;
+        }
+        .demo-credentials > p {
+            margin: 0 0 12px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+        .demo-account {
+            margin-top: 10px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-white);
+        }
+        .demo-account-title {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+        .demo-credential-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 0;
+            color: var(--text-medium);
+            font-size: 0.84rem;
+        }
+        .demo-credential-line code {
+            padding: 3px 7px;
+            border-radius: 5px;
+            background: var(--bg-body);
+            color: var(--text-medium);
+            font-size: 0.84rem;
+        }
+        .demo-warning {
+            margin-top: 12px !important;
+            margin-bottom: 0 !important;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+    </style>
 </head>
 <body>
     {% if messages %}
@@ -44,6 +98,41 @@
                 </div>
                 <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-btn">Sign In</button>
             </form>
+
+            <section class="demo-credentials" aria-label="Demo login credentials">
+                <h2>Demo Login Credentials</h2>
+                <p>Use either account to explore VoteSecure.</p>
+
+                <div class="demo-account">
+                    <strong class="demo-account-title">Admin dashboard</strong>
+                    <div class="demo-credential-line">
+                        <span>Username</span>
+                        <code>admin1</code>
+                    </div>
+                    <div class="demo-credential-line">
+                        <span>Password</span>
+                        <code>Admin@123</code>
+                    </div>
+                </div>
+
+                <div class="demo-account">
+                    <strong class="demo-account-title">Voter account</strong>
+                    <div class="demo-credential-line">
+                        <span>Username</span>
+                        <code>voter1</code>
+                    </div>
+                    <div class="demo-credential-line">
+                        <span>Password</span>
+                        <code>Voter@123</code>
+                    </div>
+                </div>
+
+                <p class="demo-warning">
+                    Shared demo accounts: anyone can use them. The admin account can
+                    change demo elections. Do not enter real personal data or use
+                    this site for a real election.
+                </p>
+            </section>
 
             <div class="auth-footer">
                 <p>Don't have an account? <a href="{% url 'register' %}">Create one</a></p>
